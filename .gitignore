@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.png
+*.jpg
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+*.egg-info/
