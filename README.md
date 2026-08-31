@@ -28,7 +28,7 @@ Phase 2/3 need `gymnasium` (`pip install gymnasium`, once you have network acces
 ## Status
 
 - [x] GridWorld environment
-- [ ] Value iteration
+- [x] Value iteration
 - [ ] SARSA
 - [ ] Q-learning
 - [ ] FrozenLake
