@@ -58,6 +58,11 @@ class GridWorld:
 
         return True
 
+    def state_to_index(self, state):
+        """return a unique index for each state, so we can store V(s) in a list."""
+        return state[0] * self.n_cols + state[1]
+
+
     def states(self):
         """
         return a list of every (row, col) state in the grid (n_rows * n_cols of them).
