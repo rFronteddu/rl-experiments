@@ -1,27 +1,9 @@
 """
-Value iteration on the custom GridWorld (Phase 1).
-
-TODO:
-  - import your GridWorld from envs/gridworld.py
-  - initialize V(s) = 0 for all states
-  - repeat:
-      for every state s:
-          V(s) <- max over actions a of:
-                     sum over s' of P(s'|s,a) * [ R(s,a,s') + gamma * V(s') ]
-    until the largest change in V across all states is below some small
-    threshold (this is your convergence check)
-  - once V has converged, extract the greedy policy:
-      pi(s) = argmax over a of the same expression above
-  - print (or plot) the final value function and the resulting policy
-
-Questions to think about as you write this:
-  - what discount factor (gamma) makes sense for this grid, and why?
-  - how do you handle terminal states in the update (should V keep
-    changing for them)?
-  - how many iterations does it take to converge, roughly?
+Value iteration on the custom GridWorld.
 """
 
-from cmath import inf
+from collections import defaultdict
+import math
 
 from envs.gridworld import GridWorld, ACTIONS
 
@@ -38,51 +20,77 @@ gw = GridWorld(n_rows=n_rows, n_cols=n_cols, start=start, goal=goal,
                pits=pits, step_reward=step_reward, goal_reward=goal_reward,
                pit_reward=pit_reward)
 
-v = [0 for _ in range(n_rows * n_cols)]  # initialize V(s) = 0 for all states
 
-min_delta = 0.001 # stop when max state change is small
-cur_delta = inf
+def compute_q(gw, state, action, v, gamma):
+    next_state, reward, done = gw.transition(state, action)
+    if done:
+        return reward  # there is no next state to consider if we are done
+    else:
+        return reward + gamma * v[gw.state_to_index(next_state)]
 
-gamma = 0.9 # discount
+def value_iteration(gw, gamma=0.9, min_delta=0.001):
+  v = [0 for _ in range(n_rows * n_cols)]  # initialize V(s) = 0 for all states
 
-while cur_delta > min_delta:
-  cur_delta = -inf
+  cur_delta = math.inf
+
+  while cur_delta > min_delta:
+    cur_delta = -math.inf
+
+    for state in gw.states():
+        # print(f"State: {state}, Value: {v[gw.state_to_index(state)]}")
+
+        q_max = -math.inf
+        for action in gw.actions():
+            q = compute_q(gw, state, action, v, gamma)
+            q_max = max(q_max, q)
+
+        cur_delta = max(cur_delta, abs(v[gw.state_to_index(state)] - q_max))
+        v[gw.state_to_index(state)] = q_max
+
+  policy = defaultdict(dict)
 
   for state in gw.states():
-      print(f"State: {state}, Value: {v[gw.state_to_index(state)]}")
+    max_q = -math.inf
 
-      v_max = -inf
-      for action in gw.actions():
-          next_state, reward, done = gw.transition(state, action)
-          if done:
-              v_sum = reward # there is no next state to consider if we are done
-          else:
-              v_sum = reward + gamma * v[gw.state_to_index(next_state)]
-          v_max = max(v_max, v_sum)
-
-      cur_delta = max(cur_delta, abs(v[gw.state_to_index(state)] - v_max))
-      v[gw.state_to_index(state)] = v_max
-
-
-policy = []
-curr_state = start
-while True:
-    best_action = None
-    best_value = -inf
-    best_done = False
-    best_next_state = None
     for action in gw.actions():
-        next_state, reward, done = gw.transition(curr_state, action)
-        q = reward + gamma * v[gw.state_to_index(next_state)]
-        if q > best_value:
-            best_action = action
-            best_value = q
-            best_done = done
-            best_next_state = next_state
-    policy.append(best_action)
-    curr_state = best_next_state
+      q = compute_q(gw, state, action, v, gamma)
+      if q > max_q:
+        max_q = q
+        policy[state] = action
 
-    if best_done:
-        break
-for p in policy:
-  print(p)
+  return v, policy
+
+
+v, policy = value_iteration(gw, gamma=0.9, min_delta=0.001)
+
+ACTION_SYMBOLS = {0: '^', 1: 'v', 2: '<', 3: '>'}
+
+
+def print_policy(gw, policy):
+    for r in range(gw.n_rows):
+        row = []
+        for c in range(gw.n_cols):
+            state = (r, c)
+            if state == gw.goal:
+                row.append('G')
+            elif state in gw.pits:
+                row.append('X')
+            else:
+                row.append(ACTION_SYMBOLS[policy[state]])
+        print(' '.join(row))
+
+
+def print_values(gw, v):
+    for r in range(gw.n_rows):
+        row = []
+        for c in range(gw.n_cols):
+            state = (r, c)
+            row.append(f"{v[gw.state_to_index(state)]:6.2f}")
+        print(' '.join(row))
+
+
+print("Values:")
+print_values(gw, v)
+print()
+print("Policy:")
+print_policy(gw, policy)
