@@ -1,5 +1,5 @@
 """
-GridWorld environment (Phase 1).
+GridWorld environment.
 
 Deterministic grid world:
   - agent starts at `start`, wants to reach `goal`
@@ -21,9 +21,29 @@ ACTIONS = {
     3: (0, 1), # right
 }
 
+ACTION_SYMBOLS = {0: '^', 1: 'v', 2: '<', 3: '>'}
+
+def print_policy(gw, policy):
+    for r in range(gw.n_rows):
+        row = []
+        for c in range(gw.n_cols):
+            state = (r, c)
+            if state == gw.goal:
+                row.append('G')
+            elif state in gw.pits:
+                row.append('X')
+            else:
+                row.append(ACTION_SYMBOLS[policy[state]])
+        print(' '.join(row))
+
+
 class GridWorld:
-    def __init__(self, n_rows=5, n_cols=5, start=(0, 0), goal=(4, 4),
-                 pits=((2, 2), (3, 1)), step_reward=-1, goal_reward=10,
+    def __init__(self,
+                 n_rows=5, n_cols=5,
+                 start=(0, 0), goal=(4, 4),
+                 pits=((2, 2), (3, 1)),
+                 step_reward=-1,
+                 goal_reward=10,
                  pit_reward=-10):
         self.n_rows = n_rows
         self.n_cols = n_cols
@@ -53,10 +73,7 @@ class GridWorld:
 
         if r < 0 or r >= self.n_rows:
             return False
-        if c < 0 or c >= self.n_cols:
-            return False
-
-        return True
+        return not (c < 0 or c >= self.n_cols)
 
     def state_to_index(self, state):
         """return a unique index for each state, so we can store V(s) in a list."""
