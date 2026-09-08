@@ -29,6 +29,6 @@ returns), SARSA (on-policy TD), and Q-learning (off-policy TD).
 - [x] Value iteration
 - [x] Monte Carlo
 - [x] SARSA
-- [ ] Q-learning
+- [x] Q-learning
 - [ ] FrozenLake
 - [ ] CliffWalking

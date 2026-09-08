@@ -1,6 +1,7 @@
 """
 SARSA on the custom GridWorld.
 """
+
 import math
 import random
 from collections import defaultdict
@@ -37,7 +38,6 @@ def get_epsilon_greedy(gw, q, curr_state, epsilon):
       max_actions.append(action)
 
   return random.choice(max_actions)
-
 
 
 def sarsa(gw: GridWorld, num_episodes, max_steps, alpha, gamma, ep_min=0.1, ep_start=0.20):
