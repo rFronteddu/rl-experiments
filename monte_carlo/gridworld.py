@@ -82,7 +82,7 @@ def monte_carlo(gw, num_episodes=1000, max_steps=1000, gamma=0.95, ep_min=0.1, e
           seen.add(curr_state)
 
         if random.random() < epsilon:
-          action =random.choice(gw.actions())
+          action = random.choice(gw.actions())
         else:
           if curr_state not in q:
             # I haven't populated this yet

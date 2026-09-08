@@ -23,17 +23,12 @@ returns), SARSA (on-policy TD), and Q-learning (off-policy TD).
     sarsa/              on-policy TD control
     q/                  off-policy TD control
 
-## Setup
-
-`numpy` + `matplotlib` are already installed system-wide -- Phase 1 needs nothing else.
-Phase 2/3 need `gymnasium` (`pip install gymnasium`, once you have network access).
-
 ## Status
 
 - [x] GridWorld environment
 - [x] Value iteration
 - [x] Monte Carlo
-- [ ] SARSA
+- [x] SARSA
 - [ ] Q-learning
 - [ ] FrozenLake
 - [ ] CliffWalking
