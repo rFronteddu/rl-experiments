@@ -7,12 +7,6 @@ from collections import defaultdict
 
 from envs.gridworld import GridWorld, print_policy
 
-gw = GridWorld(
-    n_rows=5, n_cols=5,
-    start=(0, 0), goal=(4, 4),
-    pits=((2, 2), (3, 1)),
-    step_reward=-1, goal_reward=10, pit_reward=-10
-)
 
 def get_best_action(gw: GridWorld, q, state):
   if state not in q:
@@ -50,7 +44,7 @@ def q_l(gw: GridWorld, num_episodes: int=1000, max_steps=1000, eps_min=0.05, eps
   q = defaultdict(dict)
 
   decay_rate = (eps_min/eps_start)**(1/num_episodes) # common way to tie decay_rate to hoo many episodes to reach the floor
-
+  rewards = []
   for ep in range(num_episodes):
     state = gw.reset()
     total_r = 0
@@ -71,14 +65,24 @@ def q_l(gw: GridWorld, num_episodes: int=1000, max_steps=1000, eps_min=0.05, eps
 
       if done:
         break
+
+    rewards.append(total_r)
     print(f"Ep: {ep} Reward: {total_r}")
 
-    # extract policy
-    policy = {}
-    for state in gw.states():
-      action = get_best_action(gw, q, state)
-      policy[state] = action
-  return policy
+  # extract policy
+  policy = {}
+  for state in gw.states():
+    action = get_best_action(gw, q, state)
+    policy[state] = action
+  return policy, rewards
 
-policy = q_l(gw)
-print_policy(gw, policy)
+if __name__ == "__main__":
+  gw = GridWorld(
+      n_rows=5, n_cols=5,
+      start=(0, 0), goal=(4, 4),
+      pits=((2, 2), (3, 1)),
+      step_reward=-1, goal_reward=10, pit_reward=-10
+  )
+
+  policy, rewards = q_l(gw)
+  print_policy(gw, policy)

@@ -8,12 +8,6 @@ from collections import defaultdict
 
 from envs.gridworld import GridWorld, print_policy
 
-gw = GridWorld(
-    n_rows=5, n_cols=5,
-    start=(0, 0), goal=(4, 4),
-    pits=((2, 2), (3, 1)),
-    step_reward=-1, goal_reward=10, pit_reward=-10
-)
 
 def get_epsilon_greedy(gw, q, curr_state, epsilon):
   if random.random() < epsilon:
@@ -39,9 +33,9 @@ def get_epsilon_greedy(gw, q, curr_state, epsilon):
 
   return random.choice(max_actions)
 
-
 def sarsa(gw: GridWorld, num_episodes, max_steps, alpha, gamma, ep_min=0.1, ep_start=0.20):
   q = defaultdict(dict)
+  rewards = []
 
   for ep in range(num_episodes):
     # reset environment to starting state s
@@ -71,6 +65,7 @@ def sarsa(gw: GridWorld, num_episodes, max_steps, alpha, gamma, ep_min=0.1, ep_s
       # print(f"Episode {ep}, Step {step}, q: {q[curr_state][action]}")
 
       curr_state = next_state
+    rewards.append(episode_reward)
     print(f"Episode {ep} reward: {episode_reward}")
 
 
@@ -78,8 +73,15 @@ def sarsa(gw: GridWorld, num_episodes, max_steps, alpha, gamma, ep_min=0.1, ep_s
   for state in gw.states():
     action = get_epsilon_greedy(gw, q, state, 0)
     policy[state] = action
-  return policy
+  return policy, rewards
 
+if __name__ == "__main__":
+  gw = GridWorld(
+      n_rows=5, n_cols=5,
+      start=(0, 0), goal=(4, 4),
+      pits=((2, 2), (3, 1)),
+      step_reward=-1, goal_reward=10, pit_reward=-10
+  )
 
-policy = sarsa(gw, num_episodes=1000, max_steps=1000, alpha=0.1, gamma=0.95, ep_min=0.1, ep_start=0.95)
-print_policy(gw, policy)
+  policy, rewards = sarsa(gw, num_episodes=1000, max_steps=1000, alpha=0.1, gamma=0.95, ep_min=0.1, ep_start=0.95)
+  print_policy(gw, policy)
